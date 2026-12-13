@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlugPenny | EV Charging Cost Calculator</title>
+<meta name="claude:search" content="PlugPenny is an EV charging cost calculator with sliders and typed inputs. It shows the cost and time of one charge and the monthly and yearly cost of driving. Dark page with a lime and cyan accent.">
+<meta name="description" content="Free EV charging cost calculator. See what a charge or a month of driving costs, based on your real-world range.">
+<meta property="og:title" content="PlugPenny: What does your EV really cost to charge?">
+<meta property="og:description" content="Slide, type and see your cost per charge and per month.">
+<style>
+:root{--bg:#070b14;--card:#101827;--ink:#eef3fb;--mute:#93a0b8;--line:#22304a;--a:#c6ff3d;--b:#35e0ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#12365a 0,transparent 70%),radial-gradient(700px 500px at -10% 10%,#1d3a1f 0,transparent 65%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1040px;margin:auto;padding:0 18px}
+header{display:flex;align-items:center;gap:10px;padding:18px 0;font-weight:800;font-size:1.3rem}
+header i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--a),var(--b));color:var(--bg)}
+h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.08;letter-spacing:-.03em;margin:24px 0 12px;max-width:14em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);max-width:36em;margin:0 0 28px;font-size:1.1rem}
+.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;margin-bottom:16px}
+.tabs button{border:0;border-radius:999px;padding:10px 22px;font:700 .95rem system-ui,sans-serif;background:none;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--a);color:var(--bg)}
+.grid{display:grid;gap:16px;align-items:start}
+@media(min-width:820px){.grid{grid-template-columns:1.15fr 1fr}.out{position:sticky;top:16px}}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 14px}
+.f{margin-bottom:18px}.f:last-child{margin-bottom:0}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label{font-size:.92rem}
+small{display:block;color:var(--mute);font-size:.8rem}
+.box{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;color:var(--mute);flex:none}
+.box:focus-within{border-color:var(--b)}
+.box input{width:64px;border:0;background:none;color:var(--ink);font:700 1.05rem system-ui,sans-serif;text-align:right;outline:0}
+input[type=range]{width:100%;height:32px;accent-color:var(--a);margin:2px 0 0;cursor:pointer}
+.hero{border-radius:20px;padding:24px;background:linear-gradient(135deg,var(--a),var(--b));color:var(--bg);margin-bottom:16px}
+.hero span{display:block;font-weight:700;font-size:.85rem}
+.hero b{display:block;font-size:clamp(2.6rem,9vw,3.8rem);line-height:1.1;letter-spacing:-.03em}
+.hero .sub{font-size:1.15rem;font-weight:700}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border:0;padding-top:0}
+.row span{color:var(--mute)}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:14px}
+.err{color:#ff8f8f;font-weight:700}
+.info{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:32px}
+.info p{color:var(--mute);margin:0}
+footer{color:var(--mute);font-size:.82rem;padding:24px 0 40px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><i>&#9889;</i>PlugPenny</header>
+<h1>What does your EV <em>really</em> cost to charge?</h1>
+<p class="lead">Slide or type your numbers. See the cost of one charge or a whole month, based on how you actually drive. Preset for the 2026 Tesla Model Y Premium AWD.</p>
+<div class="tabs" role="tablist">
+  <button id="tab1" role="tab" aria-selected="true">One charge</button>
+  <button id="tab2" role="tab" aria-selected="false">Monthly</button>
+</div>
+<main class="grid">
+<div>
+  <section class="card" id="p1"><h2>Your charge</h2><div class="f"><div class="fh"><label for="price">Electricity price per kWh</label><span class="box">$<input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="0.2"></span></div><input type="range" id="price_s" aria-label="Electricity price per kWh slider" min="0" max="1" step="0.01" value="0.2"></div>
+<div class="f"><div class="fh"><label for="start">Start charge</label><span class="box"><input id="start" type="number" inputmode="decimal" min="0" step="1" value="20">%</span></div><input type="range" id="start_s" aria-label="Start charge slider" min="0" max="100" step="1" value="20"></div>
+<div class="f"><div class="fh"><label for="end">End charge</label><span class="box"><input id="end" type="number" inputmode="decimal" min="0" step="1" value="80">%</span></div><input type="range" id="end_s" aria-label="End charge slider" min="0" max="100" step="1" value="80"></div>
+<div class="f"><div class="fh"><label for="rate">Miles charged per hour</label><span class="box"><input id="rate" type="number" inputmode="decimal" min="1" step="1" value="30">mi</span></div><input type="range" id="rate_s" aria-label="Miles charged per hour slider" min="1" max="60" step="1" value="30"></div>
+</section>
+  <section class="card" id="p2" hidden><h2>Your month</h2><div class="f"><div class="fh"><label for="mm">Miles driven per month</label><span class="box"><input id="mm" type="number" inputmode="decimal" min="0" step="50" value="1000">mi</span></div><input type="range" id="mm_s" aria-label="Miles driven per month slider" min="0" max="4000" step="50" value="1000"></div>
+<div class="f"><div class="fh"><label for="mprice">Home price per kWh</label><span class="box">$<input id="mprice" type="number" inputmode="decimal" min="0" step="0.01" value="0.2"></span></div><input type="range" id="mprice_s" aria-label="Home price per kWh slider" min="0" max="1" step="0.01" value="0.2"></div>
+<div class="f"><div class="fh"><label for="sc">Share of miles from Superchargers</label><span class="box"><input id="sc" type="number" inputmode="decimal" min="0" step="5" value="0">%</span></div><input type="range" id="sc_s" aria-label="Share of miles from Superchargers slider" min="0" max="100" step="5" value="0"></div>
+<div class="f"><div class="fh"><label for="scp">Supercharger price per kWh</label><span class="box">$<input id="scp" type="number" inputmode="decimal" min="0" step="0.01" value="0.45"></span></div><input type="range" id="scp_s" aria-label="Supercharger price per kWh slider" min="0" max="1" step="0.01" value="0.45"></div>
+<div class="f"><div class="fh"><label for="mrate">Home miles charged per hour</label><span class="box"><input id="mrate" type="number" inputmode="decimal" min="1" step="1" value="30">mi</span></div><input type="range" id="mrate_s" aria-label="Home miles charged per hour slider" min="1" max="60" step="1" value="30"></div>
+</section>
+  <section class="card"><h2>Usage efficiency: <span id="ue">-</span> of rated</h2><div class="f"><div class="fh"><label for="shown">Range shown on your car</label><span class="box"><input id="shown" type="number" inputmode="decimal" min="1" step="1" value="161">mi</span></div><input type="range" id="shown_s" aria-label="Range shown on your car slider" min="1" max="400" step="1" value="161"></div>
+<div class="f"><div class="fh"><label for="proj">Projected range</label><span class="box"><input id="proj" type="number" inputmode="decimal" min="1" step="1" value="147">mi</span></div><input type="range" id="proj_s" aria-label="Projected range slider" min="1" max="400" step="1" value="147"><small>Read both at the same battery level.</small></div>
+</section>
+  <details><summary>Vehicle settings (works for any EV)</summary><div class="f"><div class="fh"><label for="batt">Usable battery</label><span class="box"><input id="batt" type="number" inputmode="decimal" min="40" step="0.5" value="79">kWh</span></div><input type="range" id="batt_s" aria-label="Usable battery slider" min="40" max="120" step="0.5" value="79"></div>
+<div class="f"><div class="fh"><label for="range">EPA range</label><span class="box"><input id="range" type="number" inputmode="decimal" min="150" step="1" value="327">mi</span></div><input type="range" id="range_s" aria-label="EPA range slider" min="150" max="450" step="1" value="327"><small>327 on 19" wheels, 303 on 20".</small></div>
+<div class="f"><div class="fh"><label for="eff">Charging efficiency</label><span class="box"><input id="eff" type="number" inputmode="decimal" min="60" step="1" value="90">%</span></div><input type="range" id="eff_s" aria-label="Charging efficiency slider" min="60" max="100" step="1" value="90"><small>Share of purchased power that reaches the battery.</small></div>
+</details>
+</div>
+<div class="out" aria-live="polite">
+  <div id="o1">
+    <div class="hero"><span>This charge costs</span><b id="cost">-</b><div class="sub" id="time">-</div></div>
+    <div class="card"><div class="row"><span>Battery added</span><strong id="pct">-</strong></div><div class="row"><span>Real-world miles added</span><strong id="miles">-</strong></div><div class="row"><span>Energy from the wall</span><strong id="kwh">-</strong></div><div class="row"><span>Cost per mile</span><strong id="cpm">-</strong></div></div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <div id="o2" hidden>
+    <div class="hero"><span>Your monthly charging cost</span><b id="mcost">-</b><div class="sub" id="ycost">-</div></div>
+    <div class="card"><div class="row"><span>Home charging</span><strong id="hcost">-</strong></div><div class="row"><span>Supercharging</span><strong id="scost">-</strong></div><div class="row"><span>Energy per month</span><strong id="mkwh">-</strong></div><div class="row"><span>Home charging hours</span><strong id="mtime">-</strong></div><div class="row"><span>Cost per mile</span><strong id="mcpm">-</strong></div></div>
+    <div class="err" id="merr" role="alert"></div>
+  </div>
+</div>
+</main>
+<section class="info">
+  <div class="card"><h2>How the math works</h2><p>Battery energy added, divided by charging efficiency, times your price per kWh.</p></div>
+  <div class="card"><h2>Finding your price</h2><p>Check your electric bill. Include delivery charges, and use your off-peak rate if you charge overnight on a time-of-use plan.</p></div>
+  <div class="card"><h2>Why projected range matters</h2><p>Weather, speed and driving style change how far each kWh takes you, which changes your cost per mile.</p></div>
+</section>
+<footer>Estimates only. Actual cost and charging time vary. PlugPenny is independent and not affiliated with or endorsed by Tesla, Inc.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['price','start','end','rate','mm','mprice','sc','scp','mrate','shown','proj','batt','range','eff'];
+const num=i=>$(i).value===''?NaN:Number($(i).value);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fill=(list,t)=>list.forEach(i=>$(i).textContent=t);
+function calc(){
+  const v={};ids.forEach(i=>v[i]=num(i));
+  const ratio=v.proj/v.shown;
+  const car=v.batt>0&&v.range>0&&v.eff>0&&v.eff<=100&&v.shown>0&&v.proj>0;
+  $('ue').textContent=v.shown>0&&v.proj>0?Math.round(ratio*100)+'%':'-';
+  const ok1=car&&v.price>=0&&v.rate>0&&v.start>=0&&v.end<=100&&v.end>=v.start;
+  $('err').textContent=ok1?'':'Check your entries: fill every box, and keep end charge at or above start.';
+  if(ok1){
+    const f=(v.end-v.start)/100, rated=f*v.range, real=rated*ratio, kwh=f*v.batt/(v.eff/100), cost=kwh*v.price;
+    const mins=Math.round(rated/v.rate*60);
+    $('cost').textContent=money(cost);
+    $('time').textContent=Math.floor(mins/60)+'h '+(mins%60)+'m of charging';
+    $('pct').textContent=+(f*100).toFixed(1)+'%';
+    $('miles').textContent=Math.round(real)+' mi';
+    $('kwh').textContent=kwh.toFixed(1)+' kWh';
+    $('cpm').textContent=real?'$'+(cost/real).toFixed(3):'-';
+  }else fill(['cost','time','pct','miles','kwh','cpm'],'-');
+  const ok2=car&&v.mm>=0&&v.mprice>=0&&v.scp>=0&&v.sc>=0&&v.sc<=100&&v.mrate>0;
+  $('merr').textContent=ok2?'':'Check your entries: fill every box with a valid value.';
+  if(ok2){
+    const use=v.mm*(v.batt/v.range)/ratio, s=v.sc/100;
+    const home=use*(1-s)/(v.eff/100), sup=use*s, hc=home*v.mprice, sc=sup*v.scp, total=hc+sc;
+    $('mcost').textContent=money(total);
+    $('ycost').textContent=money(total*12)+' a year';
+    $('hcost').textContent=money(hc);
+    $('scost').textContent=money(sc);
+    $('mkwh').textContent=Math.round(home+sup)+' kWh';
+    $('mtime').textContent=(v.mm*(1-s)/ratio/v.mrate).toFixed(1)+' h';
+    $('mcpm').textContent=v.mm?'$'+(total/v.mm).toFixed(3):'-';
+  }else fill(['mcost','ycost','hcost','scost','mkwh','mtime','mcpm'],'-');
+}
+function sync(a,b){$(b).value=$(a).value;}
+ids.forEach(i=>{
+  const s=i+'_s';
+  const changed=()=>{
+    if(i==='start'&&num('start')>num('end')&&num('start')<=100){$('end').value=$('start').value;sync('end','end_s');}
+    calc();
+  };
+  $(s).addEventListener('input',()=>{sync(s,i);
+    if(i==='end'&&num('end')<num('start')){$('start').value=$('end').value;sync('start','start_s');}
+    changed();});
+  $(i).addEventListener('input',()=>{sync(i,s);changed();});
+});
+function tab(n){[1,2].forEach(i=>{$('p'+i).hidden=$('o'+i).hidden=i!==n;$('tab'+i).setAttribute('aria-selected',i===n);});}
+[1,2].forEach(i=>$('tab'+i).addEventListener('click',()=>tab(i)));
+calc();
+</script>
+</body>
+</html>
